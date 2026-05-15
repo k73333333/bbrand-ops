@@ -1,0 +1,62 @@
+# 操作系统相关文件
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+*.swp
+*.bak
+
+# 数据库相关
+my.ini
+mysql_data/
+*.sql
+
+# 后端构建产物
+backend/*.exe
+backend/*.dll
+backend/*.so
+backend/.vscode/
+backend/vendor/
+backend/go.sum
+
+# 前端依赖和构建产物
+node_modules/
+frontend/node_modules/
+frontend/packages/**/node_modules/
+frontend/dist/
+frontend/packages/**/dist/
+frontend/.vscode/
+
+# 环境变量和配置
+.env
+.env.local
+.env.*.local
+config/local/
+config/*.local.yaml
+
+# IDE配置
+.vscode/
+.idea/
+*.iml
+*.ipr
+*.iws
+
+# 日志文件
+logs/
+*.log
+**/*.log
+
+# 临时文件
+tmp/
+temp/
+.cache/
+
+# 包管理
+pnpm-lock.yaml
+package-lock.json
+yarn.lock
+
+# 构建输出
+build/
+dist/
+.trae/

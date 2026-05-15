@@ -1,0 +1,29 @@
+{
+  "name": "bbrand-frontend",
+  "version": "1.0.0",
+  "description": "BBrand Frontend Monorepo",
+  "private": true,
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev:admin": "pnpm --filter admin dev",
+    "dev:user-pc": "pnpm --filter user-pc dev",
+    "dev:user-h5": "pnpm --filter user-h5 dev",
+    "dev:dealer": "pnpm --filter dealer dev",
+    "build:admin": "pnpm --filter admin build",
+    "build:user-pc": "pnpm --filter user-pc build",
+    "build:user-h5": "pnpm --filter user-h5 build",
+    "build:dealer": "pnpm --filter dealer build",
+    "build": "pnpm run build:admin && pnpm run build:user-pc && pnpm run build:user-h5 && pnpm run build:dealer"
+  },
+  "dependencies": {
+    "vue": "^3.4.21"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "typescript": "^5.3.3",
+    "vite": "^5.0.12",
+    "vue-tsc": "^1.8.27"
+  }
+}

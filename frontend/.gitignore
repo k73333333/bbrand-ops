@@ -1,0 +1,23 @@
+# Node.js依赖
+node_modules/
+pnpm-lock.yaml
+
+# 构建产物
+dist/
+*.dist.*
+
+# IDE配置
+.vscode/
+.idea/
+
+# 环境变量
+.env
+.env.local
+
+# 日志文件
+logs/
+*.log
+
+# 临时文件
+.cache/
+.temp/

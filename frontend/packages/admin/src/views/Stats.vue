@@ -1,0 +1,133 @@
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
+import {
+  NCard,
+  NSpace,
+  NStatistic,
+  NDivider,
+  NIcon
+} from 'naive-ui'
+import { Users, TrendingUp, Eye, Calendar } from '@vicons/ionicons5'
+import { statsApi } from '@shared/api'
+
+const stats = ref({
+  total_users: 0,
+  active_users: 0,
+  total_roles: 0,
+  total_menus: 0,
+  today_new: 0,
+  week_new: 0,
+  month_new: 0,
+  today_access: 0,
+  week_access: 0,
+  month_access: 0
+})
+
+onMounted(() => {
+  statsApi.overview().then((res) => {
+    if (res.code === 200) {
+      stats.value = { ...stats.value, ...res.data }
+    }
+  })
+  
+  statsApi.user().then((res) => {
+    if (res.code === 200) {
+      stats.value = { ...stats.value, ...res.data }
+    }
+  })
+  
+  statsApi.access().then((res) => {
+    if (res.code === 200) {
+      stats.value = { ...stats.value, ...res.data }
+    }
+  })
+})
+</script>
+
+<template>
+  <NSpace vertical :size="24">
+    <div class="text-lg font-bold">数据统计</div>
+    
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+      <NCard hoverable class="shadow-sm">
+        <NSpace vertical>
+          <div class="flex items-center">
+            <NIcon :component="Users" class="text-blue-500" :size="24" />
+            <span class="text-gray-500 ml-2">总用户数</span>
+          </div>
+          <NStatistic :value="stats.total_users" :suffix="''" />
+        </NSpace>
+      </NCard>
+      
+      <NCard hoverable class="shadow-sm">
+        <NSpace vertical>
+          <div class="flex items-center">
+            <NIcon :component="TrendingUp" class="text-green-500" :size="24" />
+            <span class="text-gray-500 ml-2">活跃用户</span>
+          </div>
+          <NStatistic :value="stats.active_users" :suffix="''" />
+        </NSpace>
+      </NCard>
+      
+      <NCard hoverable class="shadow-sm">
+        <NSpace vertical>
+          <div class="flex items-center">
+            <NIcon :component="Calendar" class="text-purple-500" :size="24" />
+            <span class="text-gray-500 ml-2">今日新增</span>
+          </div>
+          <NStatistic :value="stats.today_new" :suffix="''" />
+        </NSpace>
+      </NCard>
+      
+      <NCard hoverable class="shadow-sm">
+        <NSpace vertical>
+          <div class="flex items-center">
+            <NIcon :component="Eye" class="text-orange-500" :size="24" />
+            <span class="text-gray-500 ml-2">今日访问</span>
+          </div>
+          <NStatistic :value="stats.today_access" :suffix="''" />
+        </NSpace>
+      </NCard>
+    </div>
+    
+    <div class="grid grid-cols-2 gap-4">
+      <NCard>
+        <div class="text-lg font-semibold mb-4">用户增长</div>
+        <NDivider />
+        <div class="grid grid-cols-3 gap-4 mt-4">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-blue-500">{{ stats.today_new }}</div>
+            <div class="text-gray-500 text-sm mt-1">今日</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-green-500">{{ stats.week_new }}</div>
+            <div class="text-gray-500 text-sm mt-1">本周</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-purple-500">{{ stats.month_new }}</div>
+            <div class="text-gray-500 text-sm mt-1">本月</div>
+          </div>
+        </div>
+      </NCard>
+      
+      <NCard>
+        <div class="text-lg font-semibold mb-4">访问统计</div>
+        <NDivider />
+        <div class="grid grid-cols-3 gap-4 mt-4">
+          <div class="text-center">
+            <div class="text-2xl font-bold text-blue-500">{{ stats.today_access }}</div>
+            <div class="text-gray-500 text-sm mt-1">今日</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-green-500">{{ stats.week_access }}</div>
+            <div class="text-gray-500 text-sm mt-1">本周</div>
+          </div>
+          <div class="text-center">
+            <div class="text-2xl font-bold text-purple-500">{{ stats.month_access }}</div>
+            <div class="text-gray-500 text-sm mt-1">本月</div>
+          </div>
+        </div>
+      </NCard>
+    </div>
+  </NSpace>
+</template>
