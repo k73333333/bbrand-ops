@@ -2,15 +2,551 @@ package main
 
 import (
 	"bbrand-backend/router"
+
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 )
 
 func main() {
 	s := g.Server()
-	
+
+	// 注册路由
 	router.Register(s)
-	
-	s.SetPort(8080)
+
+	// 手动生成 OpenAPI 文档
+	s.BindHandler("/api.json", func(r *ghttp.Request) {
+		openapi := generateOpenApi()
+		r.Response.WriteJson(openapi)
+	})
+
+	// 注册 Swagger UI 路由
+	s.BindHandler("/swagger", func(r *ghttp.Request) {
+		r.Response.Write(`
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <title>API 文档</title>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@4.18.3/swagger-ui-bundle.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swagger-ui-dist@4.18.3/swagger-ui-standalone-preset.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swagger-ui-dist@4.18.3/swagger-ui.css">
+</head>
+<body>
+    <div id="swagger-ui"></div>
+    <script>
+        const ui = SwaggerUIBundle({
+            url: "/api.json",
+            dom_id: '#swagger-ui',
+            deepLinking: true,
+            presets: [
+                SwaggerUIBundle.presets.apis,
+                SwaggerUIStandalonePreset
+            ],
+            plugins: [
+                SwaggerUIBundle.plugins.DownloadUrl
+            ],
+            layout: "StandaloneLayout"
+        });
+    </script>
+</body>
+</html>
+		`)
+	})
+
+	s.SetPort(32767)
 	s.Run()
+}
+
+func generateOpenApi() g.Map {
+	return g.Map{
+		"openapi": "3.0.0",
+		"info": g.Map{
+			"title":       "BBrand API",
+			"version":     "1.0.0",
+			"description": "BBrand 后端接口文档",
+		},
+		"paths": g.Map{
+			// 认证模块
+			"/api/auth/login": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"认证"},
+					"summary": "用户登录",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"username": g.Map{"type": "string", "description": "用户名"},
+										"password": g.Map{"type": "string", "description": "密码"},
+									},
+									"required": g.Slice{"username", "password"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{
+							"description": "登录成功",
+							"content": g.Map{
+								"application/json": g.Map{
+									"schema": g.Map{
+										"type": "object",
+										"properties": g.Map{
+											"code": g.Map{"type": "integer"},
+											"msg":  g.Map{"type": "string"},
+											"data": g.Map{
+												"type": "object",
+												"properties": g.Map{
+													"token": g.Map{"type": "string"},
+												},
+											},
+										},
+									},
+								},
+							},
+						},
+					},
+				},
+			},
+			"/api/auth/register": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"认证"},
+					"summary": "用户注册",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"username": g.Map{"type": "string", "description": "用户名"},
+										"password": g.Map{"type": "string", "description": "密码"},
+										"email":    g.Map{"type": "string", "description": "邮箱"},
+										"phone":    g.Map{"type": "string", "description": "手机号"},
+									},
+									"required": g.Slice{"username", "password"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "注册成功"},
+					},
+				},
+			},
+			"/api/auth/logout": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"认证"},
+					"summary": "用户退出",
+					"responses": g.Map{
+						"200": g.Map{"description": "退出成功"},
+					},
+				},
+			},
+			"/api/auth/refresh": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"认证"},
+					"summary": "刷新token",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"token": g.Map{"type": "string", "description": "待刷新的token"},
+									},
+									"required": g.Slice{"token"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "刷新成功"},
+					},
+				},
+			},
+			// 用户管理
+			"/api/admin/user/list": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "获取用户列表",
+					"parameters": g.Slice{
+						g.Map{"name": "page", "in": "query", "type": "integer", "description": "页码"},
+						g.Map{"name": "size", "in": "query", "type": "integer", "description": "每页数量"},
+						g.Map{"name": "keyword", "in": "query", "type": "string", "description": "搜索关键词"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/user/info/{id}": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "获取用户信息",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "用户ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/user/create": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "创建用户",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"username": g.Map{"type": "string", "description": "用户名"},
+										"password": g.Map{"type": "string", "description": "密码"},
+										"email":    g.Map{"type": "string", "description": "邮箱"},
+										"phone":    g.Map{"type": "string", "description": "手机号"},
+										"role_id":  g.Map{"type": "integer", "description": "角色ID"},
+										"status":   g.Map{"type": "integer", "description": "状态"},
+									},
+									"required": g.Slice{"username", "password"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "创建成功"},
+					},
+				},
+			},
+			"/api/admin/user/update/{id}": g.Map{
+				"put": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "更新用户",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "用户ID"},
+					},
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"username": g.Map{"type": "string", "description": "用户名"},
+										"password": g.Map{"type": "string", "description": "密码"},
+										"email":    g.Map{"type": "string", "description": "邮箱"},
+										"phone":    g.Map{"type": "string", "description": "手机号"},
+										"role_id":  g.Map{"type": "integer", "description": "角色ID"},
+										"status":   g.Map{"type": "integer", "description": "状态"},
+									},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "更新成功"},
+					},
+				},
+			},
+			"/api/admin/user/delete/{id}": g.Map{
+				"delete": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "删除用户",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "用户ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "删除成功"},
+					},
+				},
+			},
+			"/api/admin/user/role/{id}": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"用户管理"},
+					"summary": "分配角色",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "用户ID"},
+					},
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"role_id": g.Map{"type": "integer", "description": "角色ID"},
+									},
+									"required": g.Slice{"role_id"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "分配成功"},
+					},
+				},
+			},
+			// 角色管理
+			"/api/admin/role/list": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"角色管理"},
+					"summary": "获取角色列表",
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/role/info/{id}": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"角色管理"},
+					"summary": "获取角色信息",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "角色ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/role/create": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"角色管理"},
+					"summary": "创建角色",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"name":        g.Map{"type": "string", "description": "角色名称"},
+										"description": g.Map{"type": "string", "description": "角色描述"},
+										"status":      g.Map{"type": "integer", "description": "状态"},
+									},
+									"required": g.Slice{"name"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "创建成功"},
+					},
+				},
+			},
+			"/api/admin/role/update/{id}": g.Map{
+				"put": g.Map{
+					"tags":    g.Slice{"角色管理"},
+					"summary": "更新角色",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "角色ID"},
+					},
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"name":        g.Map{"type": "string", "description": "角色名称"},
+										"description": g.Map{"type": "string", "description": "角色描述"},
+										"status":      g.Map{"type": "integer", "description": "状态"},
+									},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "更新成功"},
+					},
+				},
+			},
+			"/api/admin/role/delete/{id}": g.Map{
+				"delete": g.Map{
+					"tags":    g.Slice{"角色管理"},
+					"summary": "删除角色",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "角色ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "删除成功"},
+					},
+				},
+			},
+			// 菜单管理
+			"/api/admin/menu/tree": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "获取菜单树",
+					"parameters": g.Slice{
+						g.Map{"name": "role_id", "in": "query", "type": "integer", "description": "角色ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/menu/list": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "获取菜单列表",
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/menu/info/{id}": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "获取菜单信息",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "菜单ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/menu/create": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "创建菜单",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"parent_id":  g.Map{"type": "integer", "description": "父菜单ID"},
+										"name":       g.Map{"type": "string", "description": "菜单名称"},
+										"path":       g.Map{"type": "string", "description": "路由路径"},
+										"component":  g.Map{"type": "string", "description": "组件路径"},
+										"icon":       g.Map{"type": "string", "description": "图标"},
+										"sort":       g.Map{"type": "integer", "description": "排序号"},
+										"status":     g.Map{"type": "integer", "description": "状态"},
+										"is_menu":    g.Map{"type": "integer", "description": "是否菜单"},
+										"permission": g.Map{"type": "string", "description": "权限标识"},
+									},
+									"required": g.Slice{"name"},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "创建成功"},
+					},
+				},
+			},
+			"/api/admin/menu/update/{id}": g.Map{
+				"put": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "更新菜单",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "菜单ID"},
+					},
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"parent_id":  g.Map{"type": "integer", "description": "父菜单ID"},
+										"name":       g.Map{"type": "string", "description": "菜单名称"},
+										"path":       g.Map{"type": "string", "description": "路由路径"},
+										"component":  g.Map{"type": "string", "description": "组件路径"},
+										"icon":       g.Map{"type": "string", "description": "图标"},
+										"sort":       g.Map{"type": "integer", "description": "排序号"},
+										"status":     g.Map{"type": "integer", "description": "状态"},
+										"is_menu":    g.Map{"type": "integer", "description": "是否菜单"},
+										"permission": g.Map{"type": "string", "description": "权限标识"},
+									},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "更新成功"},
+					},
+				},
+			},
+			"/api/admin/menu/delete/{id}": g.Map{
+				"delete": g.Map{
+					"tags":    g.Slice{"菜单管理"},
+					"summary": "删除菜单",
+					"parameters": g.Slice{
+						g.Map{"name": "id", "in": "path", "required": true, "type": "integer", "description": "菜单ID"},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "删除成功"},
+					},
+				},
+			},
+			// 统计模块
+			"/api/admin/stats/overview": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"数据统计"},
+					"summary": "概览统计",
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/stats/user": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"数据统计"},
+					"summary": "用户统计",
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			"/api/admin/stats/access": g.Map{
+				"get": g.Map{
+					"tags":    g.Slice{"数据统计"},
+					"summary": "访问统计",
+					"responses": g.Map{
+						"200": g.Map{"description": "成功"},
+					},
+				},
+			},
+			// 日志模块
+			"/api/log/record": g.Map{
+				"post": g.Map{
+					"tags":    g.Slice{"日志管理"},
+					"summary": "记录日志",
+					"requestBody": g.Map{
+						"required": true,
+						"content": g.Map{
+							"application/json": g.Map{
+								"schema": g.Map{
+									"type": "object",
+									"properties": g.Map{
+										"user_id":    g.Map{"type": "integer", "description": "用户ID"},
+										"username":   g.Map{"type": "string", "description": "用户名"},
+										"module":     g.Map{"type": "string", "description": "操作模块"},
+										"action":     g.Map{"type": "string", "description": "操作动作"},
+										"content":    g.Map{"type": "string", "description": "操作内容"},
+										"ip":         g.Map{"type": "string", "description": "IP地址"},
+										"user_agent": g.Map{"type": "string", "description": "用户代理"},
+									},
+								},
+							},
+						},
+					},
+					"responses": g.Map{
+						"200": g.Map{"description": "记录成功"},
+					},
+				},
+			},
+		},
+		"components": g.Map{
+			"schemas": g.Map{},
+		},
+	}
 }

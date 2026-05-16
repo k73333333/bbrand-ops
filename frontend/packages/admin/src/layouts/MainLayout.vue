@@ -76,7 +76,8 @@ onMounted(() => {
       { key: '/user', label: '用户管理', icon: Users },
       { key: '/role', label: '角色管理', icon: Shield },
       { key: '/menu', label: '菜单管理', icon: Menu },
-      { key: '/stats', label: '数据统计', icon: BarChart3 }
+      { key: '/stats', label: '数据统计', icon: BarChart3 },
+      { key: '/distributor', label: '经销商管理', icon: Users }
     ]
   })
 })

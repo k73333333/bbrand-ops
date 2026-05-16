@@ -165,8 +165,11 @@ export const statsApi = {
   user: (): Promise<ApiResponse<{ total: number; today_new: number; week_new: number; month_new: number }>> =>
     instance.get('/admin/stats/user'),
 
-  access: (): Promise<ApiResponse<{ today_access: number; week_access: number; month_access: number }>> =>
-    instance.get('/admin/stats/access')
+  access: (): Promise<ApiResponse<{ today_count: number; week_count: number; month_count: number }>> =>
+    instance.get('/admin/stats/access'),
+
+  product: (): Promise<ApiResponse<{ total_product: number; active_product: number; presale_product: number; total_sales: number; total_profit: number }>> =>
+    instance.get('/admin/stats/product')
 }
 
 export const logApi = {

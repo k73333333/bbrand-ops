@@ -1,6 +1,8 @@
 package middleware
 
 import (
+	"time"
+
 	"github.com/gogf/gf/v2/errors/gerror"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
@@ -62,7 +64,7 @@ func GenerateToken(userId uint, username string, roleId uint) (string, error) {
 		Username: username,
 		RoleId:   roleId,
 		RegisteredClaims: jwt.RegisteredClaims{
-			ExpiresAt: jwt.NewNumericDate(g.Time().Add(gconv.Int64(expire) * 1000000000)),
+			ExpiresAt: jwt.NewNumericDate(time.Now().Add(time.Duration(gconv.Int64(expire) * 1000000000))),
 		},
 	}
 	

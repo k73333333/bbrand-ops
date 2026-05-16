@@ -7,54 +7,64 @@ import (
 )
 
 func Register(s *ghttp.Server) {
+	// 禁用框架自动注册的 OpenAPI 路由
+	s.SetConfigWithMap(map[string]interface{}{
+		"openapiPath": "",
+	})
+	
+	// 使用 BindObject 注册控制器（支持OpenAPI文档生成）
+	// 认证模块 - 不需要认证
+	s.BindObject("/api/auth", api.Auth)
+	
+	// 用户管理模块 - 需要认证
+	s.BindObject("/api/admin/user", api.User)
+	
+	// 角色管理模块 - 需要认证
+	s.BindObject("/api/admin/role", api.Role)
+	
+	// 菜单管理模块 - 需要认证
+	s.BindObject("/api/admin/menu", api.Menu)
+	
+	// 统计模块 - 需要认证
+	s.BindObject("/api/admin/stats", api.Stats)
+	
+	// 分类模块 - 需要认证
+	s.BindObject("/api/admin/category", api.Category)
+	
+	// 商品模块 - 需要认证
+	s.BindObject("/api/admin/product", api.Product)
+
+	// 营销模块 - 需要认证
+	s.BindObject("/api/admin/marketing", api.Marketing)
+
+	// 价格模块 - 需要认证
+	s.BindObject("/api/admin/price", api.Price)
+	
+	// 仓库及库存模块 - 需要认证
+	s.BindObject("/api/admin/warehouse", api.Warehouse)
+	s.BindObject("/api/admin/inventory", api.Warehouse)
+	
+	// 经销商模块 - 需要认证
+	s.BindObject("/api/admin/distributor", api.Distributor)
+	
+	// 政策模块 - 需要认证
+	s.BindObject("/api/admin/policy", api.Policy)
+
+	// 订单模块 - 需要认证
+	s.BindObject("/api/admin/order", api.Order)
+	s.BindObject("/api/admin/risk", api.Order)
+	s.BindObject("/api/dealer/order", api.Order) // 模拟经销商端提单
+	
+	// 日志模块 - 不需要认证
+	s.BindObject("/api/log", api.Log)
+	
+	// 注册中间件
 	s.Group("/api", func(group *ghttp.RouterGroup) {
 		group.Middleware(middleware.CORS)
 		
-		group.Group("/auth", func(group *ghttp.RouterGroup) {
-			group.POST("/login", api.Auth.Login)
-			group.POST("/register", api.Auth.Register)
-			group.POST("/logout", api.Auth.Logout)
-			group.POST("/refresh", api.Auth.RefreshToken)
-		})
-		
+		// 需要认证的路由
 		group.Group("/admin", func(group *ghttp.RouterGroup) {
 			group.Middleware(middleware.JWTAuth)
-			
-			group.Group("/user", func(group *ghttp.RouterGroup) {
-				group.GET("/list", api.User.List)
-				group.GET("/info/:id", api.User.Info)
-				group.POST("/create", api.User.Create)
-				group.PUT("/update/:id", api.User.Update)
-				group.DELETE("/delete/:id", api.User.Delete)
-				group.POST("/role/:id", api.User.AssignRole)
-			})
-			
-			group.Group("/role", func(group *ghttp.RouterGroup) {
-				group.GET("/list", api.Role.List)
-				group.GET("/info/:id", api.Role.Info)
-				group.POST("/create", api.Role.Create)
-				group.PUT("/update/:id", api.Role.Update)
-				group.DELETE("/delete/:id", api.Role.Delete)
-			})
-			
-			group.Group("/menu", func(group *ghttp.RouterGroup) {
-				group.GET("/tree", api.Menu.Tree)
-				group.GET("/list", api.Menu.List)
-				group.GET("/info/:id", api.Menu.Info)
-				group.POST("/create", api.Menu.Create)
-				group.PUT("/update/:id", api.Menu.Update)
-				group.DELETE("/delete/:id", api.Menu.Delete)
-			})
-			
-			group.Group("/stats", func(group *ghttp.RouterGroup) {
-				group.GET("/overview", api.Stats.Overview)
-				group.GET("/user", api.Stats.UserStats)
-				group.GET("/access", api.Stats.AccessStats)
-			})
-		})
-		
-		group.Group("/log", func(group *ghttp.RouterGroup) {
-			group.POST("/record", api.Log.Record)
 		})
 	})
 }

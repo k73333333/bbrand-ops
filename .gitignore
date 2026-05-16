@@ -50,6 +50,7 @@ logs/
 tmp/
 temp/
 .cache/
+.temp/
 
 # 包管理
 pnpm-lock.yaml
@@ -60,3 +61,14 @@ yarn.lock
 build/
 dist/
 .trae/
+frontend/.pnpm-store/
+
+# 媒体与上传文件
+uploads/
+media/
+public/uploads/
+
+# 覆盖率和测试报告
+coverage/
+*.out
+*.test
