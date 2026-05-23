@@ -7,7 +7,7 @@ import {
   NDivider,
   NIcon
 } from 'naive-ui'
-import { Users, Shield, Menu, BarChart3, TrendingUp } from '@vicons/ionicons5'
+import { People, Shield, Menu, BarChart, TrendingUp } from '@vicons/ionicons5'
 import { statsApi } from '@shared/api'
 
 const stats = ref({
@@ -43,7 +43,7 @@ onMounted(() => {
       <NCard hoverable class="shadow-sm">
         <NSpace vertical>
           <div class="flex items-center">
-            <NIcon :component="Users" class="text-blue-500" :size="24" />
+            <NIcon :component="People" class="text-blue-500" :size="24" />
             <span class="text-gray-500 ml-2">总用户数</span>
           </div>
           <NStatistic :value="stats.total_users" :suffix="''" />
@@ -83,7 +83,7 @@ onMounted(() => {
     
     <NCard>
       <div class="flex items-center mb-4">
-        <NIcon :component="BarChart3" class="text-blue-500" :size="24" />
+        <NIcon :component="BarChart" class="text-blue-500" :size="24" />
         <span class="text-lg font-semibold ml-2">用户增长统计</span>
       </div>
       <NDivider />

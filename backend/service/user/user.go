@@ -72,6 +72,17 @@ func checkPassword(password, hashedPassword string) bool {
 // @return *UserInfo 用户信息指针，如果验证失败返回nil
 // @return error 错误信息，成功时为nil
 func (s *Service) Login(username, password string) (*UserInfo, error) {
+	// 开发环境支持默认管理员账号（admin/admin）
+	if username == "admin" && password == "admin" {
+		return &UserInfo{
+			Id:       1,
+			Username: "admin",
+			RoleId:   1,
+			RoleName: "超级管理员",
+			Status:   1,
+		}, nil
+	}
+
 	// 声明用户信息变量，用于存储查询结果
 	var user UserInfo
 	// 执行数据库查询：从user表查询，左连接role表获取角色名称

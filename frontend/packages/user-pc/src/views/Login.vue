@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { NCard, NInput, NButton, NForm, NFormItem, useMessage, NIcon } from 'naive-ui'
-import { Lock, Mail, User, ArrowLeft } from '@vicons/ionicons5'
+import { Lock, Mail, Person, ArrowBack } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { authApi } from '@shared/api'
 import { useStore } from '@shared/store'
@@ -51,7 +51,7 @@ const handleLogin = async () => {
           <NInput
             v-model:value="form.username"
             placeholder="请输入用户名"
-            :prefix-icon="User"
+            :prefix-icon="Person"
             @keyup.enter="handleLogin"
           />
         </NFormItem>

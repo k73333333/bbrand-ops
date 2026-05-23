@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { NCard, NInput, NButton, NForm, NFormItem, useMessage, NIcon } from 'naive-ui'
-import { Mail, User, Phone, Lock, ArrowLeft } from '@vicons/ionicons5'
+import { Mail, Person, Phone, Lock, ArrowBack } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { authApi } from '@shared/api'
 
@@ -60,7 +60,7 @@ const handleRegister = async () => {
           <NInput
             v-model:value="form.username"
             placeholder="请输入用户名"
-            :prefix-icon="User"
+            :prefix-icon="Person"
           />
         </NFormItem>
         <NFormItem label="密码" path="password">

@@ -9,7 +9,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { Plus, Edit2, Trash2, Menu, ChevronRight } from '@vicons/ionicons5'
+import { Add, Edit2, Trash2, Menu, ChevronRight } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { menuApi } from '@shared/api'
 import { getStatusText } from '@shared/utils'
@@ -81,7 +81,7 @@ onMounted(() => {
       </div>
       <NButton type="primary" @click="handleAdd">
         <template #icon>
-          <NIcon :component="Plus" />
+          <NIcon :component="Add" />
         </template>
         新增菜单
       </NButton>

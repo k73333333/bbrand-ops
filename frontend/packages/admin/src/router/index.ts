@@ -1,17 +1,18 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
-import { useStore } from '@shared/store'
 
 const routes: RouteRecordRaw[] = [
   {
     path: '/login',
     name: 'Login',
-    component: () => import('@/views/Login.vue')
+    component: () => import('@/views/Login.vue'),
+    meta: { requiresAuth: false }
   },
   {
     path: '/',
     name: 'Layout',
     component: () => import('@/layouts/MainLayout.vue'),
     redirect: '/dashboard',
+    meta: { requiresAuth: true },
     children: [
       {
         path: 'dashboard',
@@ -92,10 +93,14 @@ const router = createRouter({
   routes
 })
 
+const isLoggedIn = () => {
+  return localStorage.getItem('token') !== null
+}
+
 router.beforeEach((to, from, next) => {
-  const { isLoggedIn } = useStore()
+  const requiresAuth = to.matched.some(record => record.meta?.requiresAuth !== false)
   
-  if (to.path !== '/login' && !isLoggedIn()) {
+  if (requiresAuth && !isLoggedIn()) {
     next('/login')
   } else if (to.path === '/login' && isLoggedIn()) {
     next('/dashboard')

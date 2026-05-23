@@ -37,36 +37,19 @@ const typeOptions = [
 const columns = [
   { title: 'ID', key: 'id', width: 80 },
   { title: '活动名称', key: 'name' },
-  {
-    title: '类型', key: 'type', render(row: Campaign) {
-      const typeMap: Record<number, string> = { 1: '满减', 2: '折扣', 3: '赠品', 4: '套餐', 5: '分销佣金' };
-      return typeMap[row.type] || '未知';
-    }
-  },
-  {
-    title: '状态', key: 'status', render(row: Campaign) {
-      const statusMap: Record<number, { text: string, type: 'info' | 'success' | 'warning' }> = {
-        0: { text: '未开始', type: 'info' },
-        1: { text: '进行中', type: 'success' },
-        2: { text: '已结束', type: 'warning' }
-      };
-      const info = statusMap[row.status] || { text: '未知', type: 'default' };
-      return <NTag type={info.type as any}>{info.text}</NTag>;
-    }
-  },
+  { title: '类型', key: 'type', width: 100 },
+  { title: '状态', key: 'status', width: 100 },
   { title: '开始时间', key: 'start_time' },
   { title: '结束时间', key: 'end_time' },
-  {
-    title: '操作', key: 'actions', width: 150, render(row: Campaign) {
-      return (
-        <NSpace>
-          <NButton size="small" type="primary" onClick={() => handleEdit(row)}>编辑</NButton>
-          <NButton size="small" type="error" onClick={() => handleDelete(row.id)}>删除</NButton>
-        </NSpace>
-      );
-    }
-  }
+  { title: '操作', key: 'actions', width: 150 }
 ];
+
+const typeMap: Record<number, string> = { 1: '满减', 2: '折扣', 3: '赠品', 4: '套餐', 5: '分销佣金' };
+const statusMap: Record<number, { text: string; type: 'info' | 'success' | 'warning' }> = {
+  0: { text: '未开始', type: 'info' },
+  1: { text: '进行中', type: 'success' },
+  2: { text: '已结束', type: 'warning' }
+};
 
 const fetchList = async () => {
   loading.value = true;
@@ -240,7 +223,22 @@ onMounted(() => {
           onChange: (p) => { page = p; fetchList(); },
           onUpdatePageSize: (s) => { size = s; page = 1; fetchList(); }
         }"
-      />
+      >
+        <template #cell(type)="{ row }">
+          {{ typeMap[row.type] || '未知' }}
+        </template>
+        <template #cell(status)="{ row }">
+          <NTag :type="(statusMap[row.status] || { type: 'default' }).type">
+            {{ (statusMap[row.status] || { text: '未知' }).text }}
+          </NTag>
+        </template>
+        <template #cell(actions)="{ row }">
+          <NSpace>
+            <NButton size="small" type="primary" @click="handleEdit(row)">编辑</NButton>
+            <NButton size="small" type="error" @click="handleDelete(row.id)">删除</NButton>
+          </NSpace>
+        </template>
+      </NDataTable>
     </NCard>
 
     <NModal v-model:show="modalVisible" preset="card" :title="modalTitle" style="width: 600px;">

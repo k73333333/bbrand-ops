@@ -29,29 +29,11 @@ const columns = [
   { title: 'ID', key: 'id', width: 80 },
   { title: '商品名称', key: 'name' },
   { title: '分类ID', key: 'category_id', width: 100 },
-  {
-    title: '状态', key: 'status', render(row: Product) {
-      return <NTag type={row.status === 1 ? 'success' : 'info'}>{row.status === 1 ? '上架' : '下架'}</NTag>;
-    }
-  },
-  {
-    title: '是否预售', key: 'is_presale', render(row: Product) {
-      return <NTag type={row.is_presale ? 'warning' : 'default'}>{row.is_presale ? '是' : '否'}</NTag>;
-    }
-  },
-  { title: '全局限购', key: 'purchase_limit' },
+  { title: '状态', key: 'status', width: 100 },
+  { title: '是否预售', key: 'is_presale', width: 100 },
+  { title: '全局限购', key: 'purchase_limit', width: 100 },
   { title: '创建时间', key: 'created_at' },
-  {
-    title: '操作', key: 'actions', width: 250, render(row: Product) {
-      return (
-        <NSpace>
-          <NButton size="small" type="primary" onClick={() => handleEdit(row.id)}>编辑</NButton>
-          <NButton size="small" type="warning" onClick={() => handleDistributorRule(row.id)}>管控规则</NButton>
-          <NButton size="small" type="error" onClick={() => handleDelete(row.id)}>删除</NButton>
-        </NSpace>
-      );
-    }
-  }
+  { title: '操作', key: 'actions', width: 280 }
 ];
 
 const fetchList = async () => {
@@ -243,7 +225,25 @@ onMounted(() => {
           onChange: (p) => { page = p; fetchList(); },
           onUpdatePageSize: (s) => { size = s; page = 1; fetchList(); }
         }"
-      />
+      >
+        <template #cell(status)="{ row }">
+          <NTag :type="row.status === 1 ? 'success' : 'info'">
+            {{ row.status === 1 ? '上架' : '下架' }}
+          </NTag>
+        </template>
+        <template #cell(is_presale)="{ row }">
+          <NTag :type="row.is_presale ? 'warning' : 'default'">
+            {{ row.is_presale ? '是' : '否' }}
+          </NTag>
+        </template>
+        <template #cell(actions)="{ row }">
+          <NSpace>
+            <NButton size="small" type="primary" @click="handleEdit(row.id)">编辑</NButton>
+            <NButton size="small" type="warning" @click="handleDistributorRule(row.id)">管控规则</NButton>
+            <NButton size="small" type="error" @click="handleDelete(row.id)">删除</NButton>
+          </NSpace>
+        </template>
+      </NDataTable>
     </NCard>
 
     <NModal v-model:show="modalVisible" preset="card" :title="modalTitle" style="width: 800px; max-height: 80vh; overflow-y: auto;">

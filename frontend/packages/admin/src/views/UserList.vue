@@ -10,7 +10,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { Plus, Search, Edit2, Trash2, User } from '@vicons/ionicons5'
+import { Add, Search, Edit2, Trash2, User } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { userApi } from '@shared/api'
 import { formatDate, getStatusText } from '@shared/utils'
@@ -101,7 +101,7 @@ onMounted(() => {
       </div>
       <NButton type="primary" @click="router.push('/user/add')">
         <template #icon>
-          <NIcon :component="Plus" />
+          <NIcon :component="Add" />
         </template>
         新增用户
       </NButton>

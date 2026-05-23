@@ -9,7 +9,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { Plus, Edit2, Trash2, Shield } from '@vicons/ionicons5'
+import { Add, Edit2, Trash2, Shield } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { roleApi } from '@shared/api'
 import { formatDate, getStatusText } from '@shared/utils'
@@ -88,7 +88,7 @@ onMounted(() => {
       </div>
       <NButton type="primary" @click="router.push('/role/add')">
         <template #icon>
-          <NIcon :component="Plus" />
+          <NIcon :component="Add" />
         </template>
         新增角色
       </NButton>

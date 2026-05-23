@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { NCard, NInput, NButton, NForm, NFormItem, useMessage, NIcon } from 'naive-ui'
-import { Mail, User, Phone, Lock, ArrowLeft } from '@vicons/ionicons5'
+import { Mail, Person, Phone, Lock, ArrowBack } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { authApi } from '@shared/api'
 
@@ -56,7 +56,7 @@ const handleRegister = async () => {
   <div class="min-h-screen bg-gradient-to-br from-blue-500 to-purple-600">
     <div class="px-4 pt-8">
       <NButton text class="text-white" @click="router.push('/')">
-        <NIcon :component="ArrowLeft" />
+        <NIcon :component="ArrowBack" />
         返回
       </NButton>
     </div>
@@ -64,7 +64,7 @@ const handleRegister = async () => {
     <div class="px-4 py-8">
       <NCard class="shadow-xl">
         <div class="text-center mb-6">
-          <NIcon :component="User" class="text-blue-500 mx-auto mb-3" :size="48" />
+          <NIcon :component="Person" class="text-blue-500 mx-auto mb-3" :size="48" />
           <h2 class="text-xl font-bold">用户注册</h2>
         </div>
         
@@ -73,7 +73,7 @@ const handleRegister = async () => {
             <NInput
               v-model:value="form.username"
               placeholder="请输入用户名"
-              :prefix-icon="User"
+              :prefix-icon="Person"
             />
           </NFormItem>
           <NFormItem label="密码">

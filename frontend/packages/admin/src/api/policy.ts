@@ -1,8 +1,8 @@
 /*
  * @Author: fukaidong qiji777@yeah.net
  * @Date: 2026-05-18
- * @LastEditors: fukaidong qiji777@yeah.net
- * @LastEditTime: 2026-05-18
+ * @LastEditors: Please set LastEditors
+ * @LastEditTime: 2026-05-22
  * @Description: .经销商政策、考核与招商 API 封装
  */
 import BaseApi from './base';

@@ -47,16 +47,16 @@ func (c *Controller) Overview(r *ghttp.Request) {
 	})
 }
 
-// UserStatsReq 用户统计请求结构体
-type UserStatsReq struct {
+// UserReq 用户统计请求结构体
+type UserReq struct {
 	g.Meta `path:"/api/admin/stats/user" method:"get" tags:"数据统计" summary:"用户统计"`
 }
 
-// UserStats 用户统计接口
+// User 用户统计接口
 // 获取用户相关统计数据，包括用户总数、今日新增、本周新增、本月新增
 // @param r HTTP请求对象
 // @return 返回JSON格式响应，包含用户统计数据或错误信息
-func (c *Controller) UserStats(r *ghttp.Request) {
+func (c *Controller) User(r *ghttp.Request) {
 	stats, err := service.Stats.UserStats()
 	if err != nil {
 		r.Response.WriteJson(g.Map{

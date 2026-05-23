@@ -1,6 +1,6 @@
 import axios, { type AxiosInstance, type AxiosResponse } from 'axios'
 
-const baseURL = 'http://localhost:8080/api'
+const baseURL = 'http://localhost:32767/api'
 
 const instance: AxiosInstance = axios.create({
   baseURL,

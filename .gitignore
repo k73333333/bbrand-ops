@@ -72,3 +72,4 @@ public/uploads/
 coverage/
 *.out
 *.test
+backend/config/config.yaml

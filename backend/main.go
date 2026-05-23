@@ -2,12 +2,17 @@ package main
 
 import (
 	"bbrand-backend/router"
+	"context"
 
+	_ "github.com/gogf/gf/contrib/drivers/mysql/v2"
 	"github.com/gogf/gf/v2/frame/g"
 	"github.com/gogf/gf/v2/net/ghttp"
 )
 
 func main() {
+	// 初始化数据库（自动创建数据库和表结构）
+	initDatabase()
+
 	s := g.Server()
 
 	// 注册路由
@@ -55,6 +60,94 @@ func main() {
 
 	s.SetPort(32767)
 	s.Run()
+}
+
+func initDatabase() {
+	ctx := context.Background()
+	g.Log().Info(ctx, "Initializing database...")
+
+	// 创建数据库
+	_, err := g.DB().Exec(ctx, "CREATE DATABASE IF NOT EXISTS bbrand DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci")
+	if err != nil {
+		g.Log().Error(ctx, "Failed to create database:", err)
+		return
+	}
+
+	// 切换到新数据库
+	_, err = g.DB().Exec(ctx, "USE bbrand")
+	if err != nil {
+		g.Log().Error(ctx, "Failed to use database:", err)
+		return
+	}
+
+	// 创建表结构
+	createTables(ctx)
+	g.Log().Info(ctx, "Database initialized successfully")
+}
+
+func createTables(ctx context.Context) {
+	// 角色表
+	g.DB().Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS role (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+			name VARCHAR(50) NOT NULL,
+			description VARCHAR(255),
+			status INT DEFAULT 1,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		)
+	`)
+
+	// 用户表
+	g.DB().Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS user (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+			username VARCHAR(50) NOT NULL UNIQUE,
+			password VARCHAR(100) NOT NULL,
+			email VARCHAR(100),
+			phone VARCHAR(20),
+			role_id INT DEFAULT 1,
+			status INT DEFAULT 1,
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		)
+	`)
+
+	// 菜单表
+	g.DB().Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS menu (
+			id INT AUTO_INCREMENT PRIMARY KEY,
+			parent_id INT DEFAULT 0,
+			name VARCHAR(50) NOT NULL,
+			path VARCHAR(255),
+			component VARCHAR(255),
+			icon VARCHAR(50),
+			sort INT DEFAULT 0,
+			status INT DEFAULT 1,
+			is_menu INT DEFAULT 1,
+			permission VARCHAR(100),
+			created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+			updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+		)
+	`)
+
+	// 初始化默认角色
+	g.DB().Exec(ctx, "INSERT IGNORE INTO role (id, name, description) VALUES (1, 'admin', '管理员')")
+
+	// 初始化默认管理员账号（admin/admin）
+	g.DB().Exec(ctx, "INSERT IGNORE INTO user (id, username, password, role_id) VALUES (1, 'admin', '21232f297a57a5a743894a0e4a801fc3', 1)")
+
+	// 初始化菜单
+	g.DB().Exec(ctx, `INSERT IGNORE INTO menu (id, parent_id, name, path, component, icon, sort, is_menu) VALUES 
+		(1, 0, '仪表盘', '/dashboard', 'dashboard/index', 'LayoutDashboard', 1, 1),
+		(2, 0, '用户管理', '/user', '', 'Users', 2, 1),
+		(3, 2, '用户列表', '/user/list', 'user/index', '', 1, 1),
+		(4, 0, '角色管理', '/role', '', 'UserCheck', 3, 1),
+		(5, 4, '角色列表', '/role/list', 'role/index', '', 1, 1),
+		(6, 0, '菜单管理', '/menu', '', 'Menu', 4, 1),
+		(7, 6, '菜单列表', '/menu/list', 'menu/index', '', 1, 1),
+		(8, 0, '数据统计', '/stats', '', 'BarChart3', 5, 1),
+		(9, 8, '数据概览', '/stats/overview', 'stats/overview', '', 1, 1)`)
 }
 
 func generateOpenApi() g.Map {

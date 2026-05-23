@@ -106,38 +106,80 @@ bbrand-ops/
 - pnpm 8+
 - MySQL 8.4+
 
-### 启动后端服务
+### 一键启动（推荐）
+
+项目提供了 PowerShell 启动脚本，可自动完成数据库初始化和服务启动：
+
+```powershell
+# 以管理员身份打开 PowerShell
+cd E:\amy\bbrand-ops
+
+# 运行启动脚本
+.\start.ps1
+```
+
+**脚本功能：**
+- ✅ 自动检查 MySQL 安装
+- ✅ 停止占用端口的进程
+- ✅ 创建并初始化数据库
+- ✅ 更新配置文件
+- ✅ 启动后端服务
+- ✅ 启动前端管理端
+
+### 手动启动
+
+#### 数据库配置
+
+1. 确保 MySQL 服务已启动
+2. 配置数据库连接（修改 `backend/config/config.yaml`）：
+   ```yaml
+   database:
+     default:
+       link: "mysql:root:你的密码@tcp(127.0.0.1:3306)/bbrand?charset=utf8mb4&parseTime=True&loc=Local"
+   ```
+3. 初始化数据库：
+   ```bash
+   mysql -u root -p < backend/sql/init.sql
+   ```
+
+#### 启动后端服务
 
 ```bash
 cd backend
 go run main.go
 ```
 
-服务将在 `http://localhost:8080` 启动。
+服务将在 `http://localhost:32767` 启动。
 
-### 启动前端应用
+#### 启动前端应用
 
 ```bash
 # 安装依赖（首次运行）
 cd frontend
 pnpm install
 
-# 启动管理端
-cd packages/admin
-pnpm dev
+# 启动管理端（推荐）
+pnpm run dev:admin
 
 # 启动用户端PC
-cd packages/user-pc
-pnpm dev
+pnpm run dev:user-pc
 
 # 启动用户端H5
-cd packages/user-h5
-pnpm dev
+pnpm run dev:user-h5
 
 # 启动经销商端
-cd packages/dealer
-pnpm dev
+pnpm run dev:dealer
 ```
+
+### 访问地址
+
+| 服务 | 地址 |
+|------|------|
+| 后端 API | `http://localhost:32767/` |
+| 管理端 | `http://localhost:5173/` |
+| 用户端PC | `http://localhost:5174/` |
+| 用户端H5 | `http://localhost:5175/` |
+| 经销商端 | `http://localhost:5176/` |
 
 ### 默认账号
 

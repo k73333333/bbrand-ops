@@ -9,7 +9,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { Lock, Mail, User, Store } from '@vicons/ionicons5'
+import { Lock, Mail, Person, Storefront } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { authApi } from '@shared/api'
 import { useStore } from '@shared/store'
@@ -55,14 +55,14 @@ const handleLogin = async () => {
   <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-600">
     <NCard class="w-96 shadow-2xl" title="经销商登录">
       <div class="flex items-center justify-center mb-4">
-        <NIcon :component="Store" class="text-orange-500" :size="48" />
+        <NIcon :component="Storefront" class="text-orange-500" :size="48" />
       </div>
       <NForm>
         <NFormItem label="用户名" path="username">
           <NInput
             v-model:value="form.username"
             placeholder="请输入用户名"
-            :prefix-icon="User"
+            :prefix-icon="Person"
             @keyup.enter="handleLogin"
           />
         </NFormItem>

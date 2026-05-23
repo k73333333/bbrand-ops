@@ -11,7 +11,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { ArrowLeft, Save } from '@vicons/ionicons5'
+import { ArrowBack, Save } from '@vicons/ionicons5'
 import { useRouter, useRoute } from 'vue-router'
 import { roleApi } from '@shared/api'
 
@@ -81,7 +81,7 @@ onMounted(() => {
   <div class="bg-white rounded-lg shadow-sm p-6">
     <div class="flex items-center mb-6">
       <NButton text @click="router.push('/role')">
-        <NIcon :component="ArrowLeft" />
+        <NIcon :component="ArrowBack" />
       </NButton>
       <span class="text-lg font-bold ml-2">{{ title }}</span>
     </div>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import { NCard, NButton, NForm, NFormItem, NInput, useMessage, NIcon, NSpace } from 'naive-ui'
-import { User, Mail, Phone, Home, LogOut } from '@vicons/ionicons5'
+import { Person, Mail, Phone, Home, LogOut } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { userApi } from '@shared/api'
 import { useStore } from '@shared/store'
@@ -74,7 +74,7 @@ onMounted(() => {
         
         <div class="flex items-center mb-6">
           <div class="w-20 h-20 rounded-full bg-blue-100 flex items-center justify-center">
-            <NIcon :component="User" class="text-blue-500" :size="40" />
+            <NIcon :component="Person" class="text-blue-500" :size="40" />
           </div>
           <div class="ml-4">
             <h3 class="text-xl font-semibold">{{ userInfo.username }}</h3>

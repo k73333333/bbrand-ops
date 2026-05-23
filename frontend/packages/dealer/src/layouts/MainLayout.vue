@@ -14,12 +14,12 @@ import {
   useMessage
 } from 'naive-ui'
 import {
-  LayoutDashboard,
-  User,
+  Grid,
+  Person,
   LogOut,
-  ChevronLeft,
-  ChevronRight,
-  Store
+  ChevronBack,
+  ChevronForward,
+  Storefront
 } from '@vicons/ionicons5'
 import { useRouter, useRoute } from 'vue-router'
 import { useStore } from '@shared/store'
@@ -30,8 +30,8 @@ const message = useMessage()
 const { state, toggleSidebar, clearUser } = useStore()
 
 const menuOptions = ref([
-  { key: '/dashboard', label: '数据概览', icon: LayoutDashboard },
-  { key: '/profile', label: '个人中心', icon: User }
+  { key: '/dashboard', label: '数据概览', icon: Grid },
+  { key: '/profile', label: '个人中心', icon: Person }
 ])
 
 const handleLogout = () => {
@@ -79,12 +79,12 @@ const handleMenuSelect = (key: string) => {
           <NSpace>
             <NButton
               text
-              :icon="state.sidebarCollapsed ? ChevronRight : ChevronLeft"
+              :icon="state.sidebarCollapsed ? ChevronForward : ChevronBack"
               @click="toggleSidebar"
             />
             <NButton
               text
-              :icon="User"
+              :icon="Person"
             >
               {{ state.user.username || '经销商' }}
             </NButton>

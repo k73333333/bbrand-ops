@@ -10,15 +10,26 @@ import (
 )
 
 // CORS 跨域请求处理中间件
-// 使用 GoFrame 提供的默认 CORS 配置处理跨域请求
-// 默认配置包括：
-// - 允许所有来源（Access-Control-Allow-Origin: *）
-// - 允许 GET, POST, PUT, DELETE, OPTIONS 等常见方法
-// - 允许常见的请求头
+// 处理跨域请求，设置必要的CORS响应头
 // @param r HTTP请求对象
 func CORS(r *ghttp.Request) {
-	// 应用默认的 CORS 配置
-	r.Response.CORSDefault()
+	// 获取请求的Origin头
+	origin := r.Header.Get("Origin")
+	
+	// 设置CORS响应头
+	r.Response.Header().Set("Access-Control-Allow-Origin", origin)
+	r.Response.Header().Set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS, PATCH")
+r.Response.Header().Set("Access-Control-Allow-Headers", "Origin, Content-Type, Accept, Authorization, X-Requested-With")
+	r.Response.Header().Set("Access-Control-Allow-Credentials", "true")
+	r.Response.Header().Set("Access-Control-Max-Age", "3600")
+	
+	// OPTIONS预检请求直接返回，不需要继续执行后续中间件
+	if r.Method == "OPTIONS" {
+		r.Response.Status = 204
+	r.Exit()
+		return
+	}
+	
 	// 继续执行下一个中间件或处理函数
 	r.Middleware.Next()
 }

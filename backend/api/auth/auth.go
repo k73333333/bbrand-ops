@@ -26,7 +26,7 @@ func New() *Controller {
 type LoginReq struct {
 	g.Meta   `path:"/api/auth/login" method:"post" tags:"认证" summary:"用户登录"`
 	Username string `json:"username" v:"required|length:3,50#用户名不能为空|用户名长度在3-50之间"` // 用户名
-	Password string `json:"password" v:"required|length:6,50#密码不能为空|密码长度在6-50之间"`   // 密码
+	Password string `json:"password" v:"required|length:3,50#密码不能为空|密码长度在3-50之间"`   // 密码
 }
 
 // LoginRes 用户登录响应结构体

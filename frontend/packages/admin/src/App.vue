@@ -1,9 +1,18 @@
+<!--
+ * @Author: fukaidong
+ * @Description: -
+ * @Date: 2026-05-15
+ * @LastEditTime: 2026-05-19
+-->
 <script setup lang="ts">
 import { RouterView } from 'vue-router'
+import { NMessageProvider } from 'naive-ui'
 </script>
 
 <template>
-  <RouterView />
+  <NMessageProvider>
+    <RouterView />
+  </NMessageProvider>
 </template>
 
 <style>

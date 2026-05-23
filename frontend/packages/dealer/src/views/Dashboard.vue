@@ -7,7 +7,7 @@ import {
   NDivider,
   NIcon
 } from 'naive-ui'
-import { Users, TrendingUp, Store, Package } from '@vicons/ionicons5'
+import { People, TrendingUp, Storefront, Package } from '@vicons/ionicons5'
 import { statsApi } from '@shared/api'
 
 const stats = ref({
@@ -38,7 +38,7 @@ onMounted(() => {
 <template>
   <NSpace vertical :size="24">
     <div class="flex items-center">
-      <NIcon :component="Store" class="text-orange-500" :size="24" />
+      <NIcon :component="Storefront" class="text-orange-500" :size="24" />
       <span class="text-lg font-bold ml-2">经销商数据概览</span>
     </div>
     
@@ -46,7 +46,7 @@ onMounted(() => {
       <NCard hoverable class="shadow-sm">
         <NSpace vertical>
           <div class="flex items-center">
-            <NIcon :component="Users" class="text-blue-500" :size="24" />
+            <NIcon :component="People" class="text-blue-500" :size="24" />
             <span class="text-gray-500 ml-2">总用户数</span>
           </div>
           <NStatistic :value="stats.total_users" :suffix="''" />
@@ -76,7 +76,7 @@ onMounted(() => {
       <NCard hoverable class="shadow-sm">
         <NSpace vertical>
           <div class="flex items-center">
-            <NIcon :component="Store" class="text-orange-500" :size="24" />
+            <NIcon :component="Storefront" class="text-orange-500" :size="24" />
             <span class="text-gray-500 ml-2">今日新增</span>
           </div>
           <NStatistic :value="stats.today_new" :suffix="''" />

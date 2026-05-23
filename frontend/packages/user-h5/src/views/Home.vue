@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { NButton, NIcon, NCard, NSpace } from 'naive-ui'
-import { Home, User, ShoppingCart, Heart, Menu } from '@vicons/ionicons5'
+import { Home, Person, ShoppingCart, Heart, Menu } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { useStore } from '@shared/store'
 
@@ -11,14 +11,14 @@ const { isLoggedIn, state } = useStore()
 const features = [
   { icon: ShoppingCart, title: '购物商城', desc: '浏览和购买商品' },
   { icon: Heart, title: '我的收藏', desc: '收藏喜欢的商品' },
-  { icon: User, title: '个人中心', desc: '管理个人信息' }
+  { icon: Person, title: '个人中心', desc: '管理个人信息' }
 ]
 
 const navItems = [
   { icon: Home, path: '/', label: '首页' },
   { icon: ShoppingCart, path: '/', label: '商城' },
   { icon: Heart, path: '/', label: '收藏' },
-  { icon: User, path: '/profile', label: '我的' }
+  { icon: Person, path: '/profile', label: '我的' }
 ]
 
 const handleLogin = () => {
