@@ -29,7 +29,7 @@ export interface DistributorInfo {
  */
 class DistributorApi extends BaseApi {
   constructor() {
-    super('/api/admin/distributor');
+    super('/admin/distributor');
   }
 
   /**

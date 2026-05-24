@@ -82,6 +82,44 @@ export interface MenuInfo {
   children?: MenuInfo[]
 }
 
+export interface DealerInfo {
+  id: number
+  name: string
+  short_name: string
+  contact: string
+  phone: string
+  email: string
+  address: string
+  province: string
+  city: string
+  district: string
+  level: number
+  status: number
+  user_id: number
+  created_at: string
+  updated_at: string
+}
+
+export interface DealerApplyInfo {
+  id: number
+  name: string
+  phone: string
+  email: string
+  company_name: string
+  address: string
+  province: string
+  city: string
+  district: string
+  business_license: string
+  remark: string
+  status: number
+  audit_user: string
+  audit_time: string
+  audit_remark: string
+  created_at: string
+  updated_at: string
+}
+
 export interface PageResponse<T> {
   list: T[]
   total: number
@@ -170,6 +208,35 @@ export const statsApi = {
 
   product: (): Promise<ApiResponse<{ total_product: number; active_product: number; presale_product: number; total_sales: number; total_profit: number }>> =>
     instance.get('/admin/stats/product')
+}
+
+export const dealerApi = {
+  list: (page: number, size: number, name?: string, phone?: string, status?: number): Promise<ApiResponse<PageResponse<DealerInfo>>> =>
+    instance.get('/admin/dealer/list', { params: { page, size, name, phone, status } }),
+
+  info: (id: number): Promise<ApiResponse<DealerInfo>> =>
+    instance.get(`/admin/dealer/info/${id}`),
+
+  create: (data: { name: string; short_name?: string; contact?: string; phone?: string; email?: string; address?: string; province?: string; city?: string; district?: string; level?: number; status?: number }): Promise<ApiResponse<{ id: number }>> =>
+    instance.post('/admin/dealer/create', data),
+
+  update: (id: number, data: Partial<{ name: string; short_name: string; contact: string; phone: string; email: string; address: string; province: string; city: string; district: string; level: number; status: number }>): Promise<ApiResponse> =>
+    instance.put(`/admin/dealer/update/${id}`, data),
+
+  delete: (id: number): Promise<ApiResponse> =>
+    instance.delete(`/admin/dealer/delete/${id}`),
+
+  applyList: (page: number, size: number, status?: number): Promise<ApiResponse<PageResponse<DealerApplyInfo>>> =>
+    instance.get('/admin/dealer/apply/list', { params: { page, size, status } }),
+
+  applyInfo: (id: number): Promise<ApiResponse<DealerApplyInfo>> =>
+    instance.get(`/admin/dealer/apply/info/${id}`),
+
+  applyCreate: (data: { name: string; phone: string; email?: string; company_name?: string; address?: string; province?: string; city?: string; district?: string; business_license?: string; remark?: string }): Promise<ApiResponse<{ id: number }>> =>
+    instance.post('/admin/dealer/apply/create', data),
+
+  applyAudit: (id: number, data: { status: number; audit_remark?: string }): Promise<ApiResponse> =>
+    instance.post(`/admin/dealer/apply/audit/${id}`, data)
 }
 
 export const logApi = {

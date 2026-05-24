@@ -147,7 +147,73 @@ func createTables(ctx context.Context) {
 		(6, 0, '菜单管理', '/menu', '', 'Menu', 4, 1),
 		(7, 6, '菜单列表', '/menu/list', 'menu/index', '', 1, 1),
 		(8, 0, '数据统计', '/stats', '', 'BarChart3', 5, 1),
-		(9, 8, '数据概览', '/stats/overview', 'stats/overview', '', 1, 1)`)
+		(9, 8, '数据概览', '/stats/overview', 'stats/overview', '', 1, 1),
+		(10, 0, '经销商管理', '/dealer', '', 'Store', 6, 1),
+		(11, 10, '经销商列表', '/dealer/list', 'dealer/index', '', 1, 1),
+		(12, 10, '申请审核', '/dealer/apply', 'dealer/apply', '', 2, 1)`)
+
+	// 经销商表
+	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer")
+	g.DB().Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS dealer (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			name VARCHAR(100) NOT NULL COMMENT '经销商名称',
+			short_name VARCHAR(50) DEFAULT '' COMMENT '简称',
+			contact VARCHAR(50) DEFAULT '' COMMENT '联系人',
+			phone VARCHAR(20) DEFAULT '' COMMENT '联系电话',
+			email VARCHAR(100) DEFAULT '' COMMENT '邮箱',
+			address VARCHAR(500) DEFAULT '' COMMENT '地址',
+			province VARCHAR(50) DEFAULT '' COMMENT '省份',
+			city VARCHAR(50) DEFAULT '' COMMENT '城市',
+			district VARCHAR(50) DEFAULT '' COMMENT '区县',
+			level TINYINT DEFAULT 1 COMMENT '级别 1:一级, 2:二级, 3:三级',
+			status TINYINT DEFAULT 1 COMMENT '状态 1:正常, 0:禁用',
+			user_id BIGINT UNSIGNED DEFAULT 0 COMMENT '关联用户ID',
+			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY (id),
+			KEY idx_user_id (user_id),
+			KEY idx_status (status)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='经销商表'
+	`)
+
+	// 经销商申请表
+	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer_apply")
+	g.DB().Exec(ctx, `
+		CREATE TABLE IF NOT EXISTS dealer_apply (
+			id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+			name VARCHAR(100) NOT NULL COMMENT '申请人姓名',
+			phone VARCHAR(20) NOT NULL COMMENT '联系电话',
+			email VARCHAR(100) DEFAULT '' COMMENT '邮箱',
+			company_name VARCHAR(200) DEFAULT '' COMMENT '公司名称',
+			address VARCHAR(500) DEFAULT '' COMMENT '地址',
+			province VARCHAR(50) DEFAULT '' COMMENT '省份',
+			city VARCHAR(50) DEFAULT '' COMMENT '城市',
+			district VARCHAR(50) DEFAULT '' COMMENT '区县',
+			business_license VARCHAR(255) DEFAULT '' COMMENT '营业执照',
+			remark VARCHAR(1000) COMMENT '备注',
+			status TINYINT DEFAULT 0 COMMENT '状态 0:待审核, 1:通过, 2:拒绝',
+			audit_user VARCHAR(50) DEFAULT '' COMMENT '审核人',
+			audit_time DATETIME DEFAULT NULL COMMENT '审核时间',
+			audit_remark VARCHAR(1000) COMMENT '审核备注',
+			created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+			updated_at DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+			PRIMARY KEY (id),
+			KEY idx_status (status)
+		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='经销商申请表'
+	`)
+
+	// 角色菜单关联表
+	g.DB().Exec(ctx, `CREATE TABLE IF NOT EXISTS role_menu (
+		role_id INT NOT NULL,
+		menu_id INT NOT NULL,
+		PRIMARY KEY (role_id, menu_id)
+	)`)
+
+	// 初始化角色菜单关联
+	g.DB().Exec(ctx, `INSERT IGNORE INTO role_menu (role_id, menu_id) VALUES 
+		(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9),
+		(1, 10), (1, 11), (1, 12)`)
 }
 
 func generateOpenApi() g.Map {

@@ -9,7 +9,7 @@ import {
   useMessage,
   NIcon
 } from 'naive-ui'
-import { Add, Edit2, Trash2, Shield } from '@vicons/ionicons5'
+import { Add, Pencil, Trash, Shield } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { roleApi } from '@shared/api'
 import { formatDate, getStatusText } from '@shared/utils'
@@ -33,10 +33,10 @@ const columns = [
     render: (row: { id: number }) => (
       <NSpace>
         <NButton text size="small" @click="handleEdit(row.id)">
-          <NIcon :component="Edit2" />
+          <NIcon :component="Pencil" />
         </NButton>
         <NButton text size="small" type="error" @click="handleDeleteConfirm(row.id)">
-          <NIcon :component="Trash2" />
+          <NIcon :component="Trash" />
         </NButton>
       </NSpace>
     )

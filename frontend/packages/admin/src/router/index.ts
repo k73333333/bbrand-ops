@@ -52,17 +52,17 @@ const routes: RouteRecordRaw[] = [
       {
         path: 'menu',
         name: 'Menu',
-        component: () => import('@/views/MenuList.vue')
+        component: () => import('@/views/menu/MenuList.vue')
       },
       {
         path: 'menu/add',
         name: 'MenuAdd',
-        component: () => import('@/views/MenuForm.vue')
+        component: () => import('@/views/menu/MenuForm.vue')
       },
       {
         path: 'menu/edit/:id',
         name: 'MenuEdit',
-        component: () => import('@/views/MenuForm.vue')
+        component: () => import('@/views/menu/MenuForm.vue')
       },
       {
         path: 'stats',
@@ -83,6 +83,26 @@ const routes: RouteRecordRaw[] = [
         path: 'marketing',
         name: 'Marketing',
         component: () => import('@/views/marketing/index.vue')
+      },
+      {
+        path: 'dealer',
+        name: 'Dealer',
+        component: () => import('@/views/DealerList.vue')
+      },
+      {
+        path: 'dealer/add',
+        name: 'DealerAdd',
+        component: () => import('@/views/DealerForm.vue')
+      },
+      {
+        path: 'dealer/edit/:id',
+        name: 'DealerEdit',
+        component: () => import('@/views/DealerForm.vue')
+      },
+      {
+        path: 'dealer/apply',
+        name: 'DealerApply',
+        component: () => import('@/views/DealerApply.vue')
       }
     ]
   }
