@@ -133,24 +133,29 @@ func createTables(ctx context.Context) {
 
 	// 初始化默认角色
 	g.DB().Exec(ctx, "INSERT IGNORE INTO role (id, name, description) VALUES (1, 'admin', '管理员')")
+	g.DB().Exec(ctx, "INSERT IGNORE INTO role (id, name, description) VALUES (2, 'dealer', '经销商')")
 
 	// 初始化默认管理员账号（admin/admin）
 	g.DB().Exec(ctx, "INSERT IGNORE INTO user (id, username, password, role_id) VALUES (1, 'admin', '21232f297a57a5a743894a0e4a801fc3', 1)")
+	// 初始化默认经销商账号（dealer/dealer）
+	g.DB().Exec(ctx, "INSERT IGNORE INTO user (id, username, password, role_id) VALUES (2, 'dealer', '96e79218965eb72c92a549dd5a330112', 2)")
 
 	// 初始化菜单
 	g.DB().Exec(ctx, `INSERT IGNORE INTO menu (id, parent_id, name, path, component, icon, sort, is_menu) VALUES 
-		(1, 0, '仪表盘', '/dashboard', 'dashboard/index', 'LayoutDashboard', 1, 1),
-		(2, 0, '用户管理', '/user', '', 'Users', 2, 1),
+		(1, 0, '仪表盘', '/dashboard', 'dashboard/index', 'Grid', 1, 1),
+		(2, 0, '用户管理', '/user', '', 'People', 2, 1),
 		(3, 2, '用户列表', '/user/list', 'user/index', '', 1, 1),
-		(4, 0, '角色管理', '/role', '', 'UserCheck', 3, 1),
+		(4, 0, '角色管理', '/role', '', 'Shield', 3, 1),
 		(5, 4, '角色列表', '/role/list', 'role/index', '', 1, 1),
 		(6, 0, '菜单管理', '/menu', '', 'Menu', 4, 1),
 		(7, 6, '菜单列表', '/menu/list', 'menu/index', '', 1, 1),
-		(8, 0, '数据统计', '/stats', '', 'BarChart3', 5, 1),
+		(8, 0, '数据统计', '/stats', '', 'BarChart', 5, 1),
 		(9, 8, '数据概览', '/stats/overview', 'stats/overview', '', 1, 1),
-		(10, 0, '经销商管理', '/dealer', '', 'Store', 6, 1),
+		(10, 0, '经销商管理', '/dealer', '', 'Storefront', 6, 1),
 		(11, 10, '经销商列表', '/dealer/list', 'dealer/index', '', 1, 1),
-		(12, 10, '申请审核', '/dealer/apply', 'dealer/apply', '', 2, 1)`)
+		(12, 10, '申请审核', '/dealer/apply', 'dealer/apply', '', 2, 1),
+		(13, 0, '数据概览', '/dashboard', 'dashboard/index', 'Grid', 1, 1),
+		(14, 0, '个人中心', '/profile', 'profile/index', 'Person', 2, 1)`)
 
 	// 经销商表
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer")
@@ -176,6 +181,11 @@ func createTables(ctx context.Context) {
 			KEY idx_status (status)
 		) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci COMMENT='经销商表'
 	`)
+
+	// 初始化一个默认经销商数据
+	g.DB().Exec(ctx, `INSERT IGNORE INTO dealer (id, name, short_name, contact, phone, email, province, city, district, level, status, user_id) 
+		VALUES (1, '演示经销商公司', '演示经销商', '张三', '13800138000', 'dealer@example.com', '广东省', '深圳市', '南山区', 1, 1, 2)`)
+
 
 	// 经销商申请表
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer_apply")
@@ -211,9 +221,14 @@ func createTables(ctx context.Context) {
 	)`)
 
 	// 初始化角色菜单关联
+	// 管理员菜单 (1-12)
 	g.DB().Exec(ctx, `INSERT IGNORE INTO role_menu (role_id, menu_id) VALUES 
 		(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9),
 		(1, 10), (1, 11), (1, 12)`)
+	
+	// 经销商菜单 (13, 14)
+	g.DB().Exec(ctx, `INSERT IGNORE INTO role_menu (role_id, menu_id) VALUES 
+		(2, 13), (2, 14)`)
 }
 
 func generateOpenApi() g.Map {

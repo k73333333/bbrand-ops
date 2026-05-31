@@ -40,7 +40,12 @@ func (c *Controller) Tree(r *ghttp.Request) {
 		return
 	}
 
-	tree, err := service.Menu.Tree(req.RoleId)
+	roleId := req.RoleId
+	if roleId == 0 {
+		roleId = r.GetCtxVar("roleId").Uint()
+	}
+
+	tree, err := service.Menu.Tree(roleId)
 	if err != nil {
 		r.Response.WriteJson(g.Map{
 			"code": 500,

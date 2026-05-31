@@ -28,33 +28,19 @@ import {
   Person
 } from '@vicons/ionicons5'
 import { useRouter, useRoute } from 'vue-router'
-import { useStore } from '@shared/store'
+import { useStore, SideMenu } from '@shared'
 import { menuApi } from '@shared/api'
 
 const router = useRouter()
 const route = useRoute()
 const message = useMessage()
-const { state, setMenus, toggleSidebar, clearUser } = useStore()
+const { state, toggleSidebar, clearUser } = useStore()
 
 /**
  * 渲染图标的辅助函数
- * @param icon 图标组件
- * @returns 返回 NIcon 包裹的 VNode
  */
 const renderIcon = (icon: Component) => {
   return () => h(NIcon, null, { default: () => h(icon) })
-}
-
-// 菜单选项响应式数据
-const menuOptions = ref<any[]>([])
-
-// 图标映射表，将接口返回的字符串映射为具体的图标组件
-const iconMap: Record<string, Component> = {
-  'Grid': Grid,
-  'People': People,
-  'Shield': Shield,
-  'Menu': MenuIcon,
-  'BarChart': BarChart
 }
 
 /**
@@ -94,41 +80,6 @@ const handleUserSelect = (key: string) => {
     handleLogout()
   }
 }
-
-/**
- * 页面挂载时，获取菜单树形数据并组装给 NMenu 组件
- */
-onMounted(() => {
-  menuApi.tree().then((res) => {
-    if (res.code === 200) {
-      setMenus(res.data)
-      // 转换接口数据为 NMenu 可用的嵌套数据格式
-      const convertMenu = (menus: any[]) => {
-        return menus.map((menu) => ({
-          key: menu.path,
-          label: menu.name,
-          icon: renderIcon(iconMap[menu.icon] || Grid),
-          children: menu.children ? menu.children.map((child: any) => ({
-            key: child.path,
-            label: child.name
-          })) : undefined
-        }))
-      }
-      menuOptions.value = convertMenu(res.data)
-    }
-  }).catch((err) => {
-    console.warn('***获取菜单树形数据失败', err)
-    // 接口异常时的兜底菜单数据
-    menuOptions.value = [
-      { key: '/dashboard', label: '数据概览', icon: renderIcon(Grid) },
-      { key: '/user', label: '用户管理', icon: renderIcon(People) },
-      { key: '/role', label: '角色管理', icon: renderIcon(Shield) },
-      { key: '/menu', label: '菜单管理', icon: renderIcon(MenuIcon) },
-      { key: '/stats', label: '数据统计', icon: renderIcon(BarChart) },
-      { key: '/distributor', label: '经销商管理', icon: renderIcon(People) }
-    ]
-  })
-})
 </script>
 
 <template>
@@ -157,14 +108,7 @@ onMounted(() => {
       </div>
       
       <!-- 侧边导航菜单 -->
-      <NMenu
-        :collapsed="state.sidebarCollapsed"
-        :options="menuOptions"
-        :value="route.path"
-        mode="inline"
-        class="mt-2 font-medium"
-        @select="handleMenuSelect"
-      />
+      <SideMenu :collapsed="state.sidebarCollapsed" />
     </NLayoutSider>
     
     <!-- 右侧区域：使用 NLayout 进行上下结构的垂直布局 -->

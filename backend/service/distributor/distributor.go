@@ -59,9 +59,12 @@ func (s *Service) List(page, size int, keyword string, status int, parentId int)
 	// 字段映射：将数据库字段映射到前端字段
 	result := make([]map[string]interface{}, len(list))
 	for i, item := range list {
+		// 打印数据库返回的原始数据，用于排查字段名不匹配问题
+		g.Log().Debugf(g.DB().GetCtx(), "Database item [%d]: %+v", i, item)
+
 		mapped := map[string]interface{}{
-			"id":             item["id"],
-			"company_name":   getMapValue(item, "name", "Name"),
+			"id":             getMapValue(item, "id", "Id", "ID"),
+			"company_name":   getMapValue(item, "name", "Name", "company_name", "CompanyName"),
 			"short_name":     getMapValue(item, "short_name", "shortName", "ShortName"),
 			"contact_person": getMapValue(item, "contact", "Contact", "contact_person", "ContactPerson"),
 			"contact_phone":  getMapValue(item, "phone", "Phone", "contact_phone", "ContactPhone"),
@@ -70,7 +73,7 @@ func (s *Service) List(page, size int, keyword string, status int, parentId int)
 			"province":       getMapValue(item, "province", "Province"),
 			"city":           getMapValue(item, "city", "City"),
 			"district":       getMapValue(item, "district", "District"),
-			"level_id":       getMapValue(item, "level", "Level"),
+			"level_id":       getMapValue(item, "level", "Level", "level_id", "LevelId"),
 			"status":         getMapValue(item, "status", "Status"),
 			"user_id":        getMapValue(item, "user_id", "userId", "UserId"),
 			"created_at":     getMapValue(item, "created_at", "createdAt", "CreatedAt"),

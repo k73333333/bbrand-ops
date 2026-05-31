@@ -84,7 +84,7 @@ const handleLogin = async () => {
           </NButton>
         </div>
         <div class="text-center mt-4 text-gray-400 text-sm">
-          默认账号: admin / admin
+          默认账号: dealer / dealer
         </div>
       </NForm>
     </NCard>

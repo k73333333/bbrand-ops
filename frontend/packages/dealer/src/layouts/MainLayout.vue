@@ -1,3 +1,10 @@
+<!--
+ * @Author: fukaidong qiji777@yeah.net
+ * @Date: 2026-05-15
+ * @LastEditors: fukaidong qiji777@yeah.net
+ * @LastEditTime: 2026-05-26
+ * @Description: .
+-->
 <script setup lang="ts">
 import { ref, onMounted } from 'vue'
 import {
@@ -22,26 +29,17 @@ import {
   Storefront
 } from '@vicons/ionicons5'
 import { useRouter, useRoute } from 'vue-router'
-import { useStore } from '@shared/store'
+import { useStore, SideMenu } from '@shared'
 
 const router = useRouter()
 const route = useRoute()
 const message = useMessage()
 const { state, toggleSidebar, clearUser } = useStore()
 
-const menuOptions = ref([
-  { key: '/dashboard', label: '数据概览', icon: Grid },
-  { key: '/profile', label: '个人中心', icon: Person }
-])
-
 const handleLogout = () => {
   clearUser()
   message.success('退出成功')
   router.push('/login')
-}
-
-const handleMenuSelect = (key: string) => {
-  router.push(key)
 }
 </script>
 
@@ -56,17 +54,11 @@ const handleMenuSelect = (key: string) => {
     >
       <div class="flex items-center h-16 px-4 border-b">
         <div class="flex items-center">
-          <NIcon :component="Store" class="text-orange-500" :size="24" />
-          <span class="text-lg font-bold text-gray-800 ml-2">经销商</span>
+          <NIcon :component="Storefront" class="text-orange-500" :size="24" />
+          <span class="text-lg font-bold text-gray-800 ml-2">BBrand 经销商</span>
         </div>
       </div>
-      <NMenu
-        :collapsed="state.sidebarCollapsed"
-        :options="menuOptions"
-        :value="route.path"
-        mode="inline"
-        @select="handleMenuSelect"
-      />
+      <SideMenu :collapsed="state.sidebarCollapsed" />
     </NLayoutSider>
     
     <NLayoutContent class="bg-gray-50">
