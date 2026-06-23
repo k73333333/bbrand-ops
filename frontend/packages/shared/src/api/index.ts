@@ -177,8 +177,8 @@ export const roleApi = {
 }
 
 export const menuApi = {
-  tree: (roleId?: number): Promise<ApiResponse<MenuInfo[]>> =>
-    instance.get('/admin/menu/tree', { params: { role_id: roleId } }),
+  tree: (params?: { role_id?: number; keyword?: string }): Promise<ApiResponse<MenuInfo[]>> =>
+    instance.get('/admin/menu/tree', { params }),
 
   list: (): Promise<ApiResponse<MenuInfo[]>> =>
     instance.get('/admin/menu/list'),

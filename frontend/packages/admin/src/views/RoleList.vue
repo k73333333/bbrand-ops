@@ -32,10 +32,10 @@ const columns = [
     key: 'actions', 
     render: (row: { id: number }) => (
       <NSpace>
-        <NButton text size="small" @click="handleEdit(row.id)">
+        <NButton text={true} size="small" @click="handleEdit(row.id)">
           <NIcon :component="Pencil" />
         </NButton>
-        <NButton text size="small" type="error" @click="handleDeleteConfirm(row.id)">
+        <NButton text={true} size="small" type="error" @click="handleDeleteConfirm(row.id)">
           <NIcon :component="Trash" />
         </NButton>
       </NSpace>

@@ -50,7 +50,7 @@ const routes: RouteRecordRaw[] = [
         component: () => import('@/views/RoleForm.vue')
       },
       {
-        path: 'menu',
+        path: 'menu/list',
         name: 'Menu',
         component: () => import('@/views/menu/MenuList.vue')
       },

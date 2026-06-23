@@ -43,12 +43,13 @@ func New() *Service {
 // Tree 获取菜单树结构
 // 根据角色ID获取有权限的菜单树形结构，如果roleId为0则获取所有菜单
 // @param roleId 角色ID（可选，为0时获取所有菜单）
+// @param keyword 搜索关键字（可选）
 // @return []*MenuInfo 菜单树列表
 // @return error 错误信息
-func (s *Service) Tree(roleId uint) ([]*MenuInfo, error) {
+func (s *Service) Tree(roleId uint, keyword string) ([]*MenuInfo, error) {
 	var list []*MenuInfo
 	query := g.DB().Model("menu").Order("sort ASC")
-	
+
 	// 如果指定了角色ID，获取该角色有权限的菜单
 	if roleId > 0 {
 		menuIds, err := s.getRoleMenuIds(roleId)
@@ -61,13 +62,24 @@ func (s *Service) Tree(roleId uint) ([]*MenuInfo, error) {
 			return []*MenuInfo{}, nil
 		}
 	}
-	
+
+	// 如果有搜索关键字，按名称模糊查询
+	if keyword != "" {
+		query = query.Where("name LIKE ?", "%"+keyword+"%")
+	}
+
 	// 查询菜单列表
 	err := query.Scan(&list)
 	if err != nil {
 		return nil, err
 	}
-	
+
+	// 如果进行了关键字过滤，可能需要返回符合条件的节点及其父节点，或者简单返回平铺结果
+	// 这里为了简单，如果带关键字搜索且没有层级要求，可以直接返回过滤后的列表
+	if keyword != "" {
+		return list, nil
+	}
+
 	// 构建树形结构
 	return s.buildTree(list, 0), nil
 }

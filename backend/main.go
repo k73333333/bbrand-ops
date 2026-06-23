@@ -140,22 +140,29 @@ func createTables(ctx context.Context) {
 	// 初始化默认经销商账号（dealer/dealer）
 	g.DB().Exec(ctx, "INSERT IGNORE INTO user (id, username, password, role_id) VALUES (2, 'dealer', '96e79218965eb72c92a549dd5a330112', 2)")
 
-	// 初始化菜单
+	// 初始化菜单（路径需要与前端 admin/src/router/index.ts 中的路由配置一致）
 	g.DB().Exec(ctx, `INSERT IGNORE INTO menu (id, parent_id, name, path, component, icon, sort, is_menu) VALUES 
 		(1, 0, '仪表盘', '/dashboard', 'dashboard/index', 'Grid', 1, 1),
 		(2, 0, '用户管理', '/user', '', 'People', 2, 1),
 		(3, 2, '用户列表', '/user/list', 'user/index', '', 1, 1),
-		(4, 0, '角色管理', '/role', '', 'Shield', 3, 1),
-		(5, 4, '角色列表', '/role/list', 'role/index', '', 1, 1),
-		(6, 0, '菜单管理', '/menu', '', 'Menu', 4, 1),
-		(7, 6, '菜单列表', '/menu/list', 'menu/index', '', 1, 1),
-		(8, 0, '数据统计', '/stats', '', 'BarChart', 5, 1),
-		(9, 8, '数据概览', '/stats/overview', 'stats/overview', '', 1, 1),
-		(10, 0, '经销商管理', '/dealer', '', 'Storefront', 6, 1),
-		(11, 10, '经销商列表', '/dealer/list', 'dealer/index', '', 1, 1),
-		(12, 10, '申请审核', '/dealer/apply', 'dealer/apply', '', 2, 1),
-		(13, 0, '数据概览', '/dashboard', 'dashboard/index', 'Grid', 1, 1),
-		(14, 0, '个人中心', '/profile', 'profile/index', 'Person', 2, 1)`)
+		(4, 2, '新增用户', '/user/add', 'user/form', '', 2, 1),
+		(5, 2, '编辑用户', '/user/edit/:id', 'user/form', '', 3, 1),
+		(6, 0, '角色管理', '/role', '', 'Shield', 3, 1),
+		(7, 6, '角色列表', '/role/list', 'role/index', '', 1, 1),
+		(8, 6, '新增角色', '/role/add', 'role/form', '', 2, 1),
+		(9, 6, '编辑角色', '/role/edit/:id', 'role/form', '', 3, 1),
+		(10, 0, '菜单管理', '/menu', '', 'Menu', 4, 1),
+		(11, 10, '菜单列表', '/menu/list', 'menu/index', '', 1, 1),
+		(12, 10, '新增菜单', '/menu/add', 'menu/form', '', 2, 1),
+		(13, 10, '编辑菜单', '/menu/edit/:id', 'menu/form', '', 3, 1),
+		(14, 0, '数据统计', '/stats', '', 'BarChart', 5, 1),
+		(15, 0, '经销商管理', '/dealer', '', 'Storefront', 6, 1),
+		(16, 15, '经销商列表', '/dealer/list', 'dealer/list', '', 1, 1),
+		(17, 15, '新增经销商', '/dealer/add', 'dealer/form', '', 2, 1),
+		(18, 15, '编辑经销商', '/dealer/edit/:id', 'dealer/form', '', 3, 1),
+		(19, 15, '申请审核', '/dealer/apply', 'dealer/apply', '', 4, 1),
+		(20, 0, '商品管理', '/product', '', 'ShoppingCart', 7, 1),
+		(21, 0, '营销管理', '/marketing', '', 'Gift', 8, 1)`)
 
 	// 经销商表
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer")
@@ -185,7 +192,6 @@ func createTables(ctx context.Context) {
 	// 初始化一个默认经销商数据
 	g.DB().Exec(ctx, `INSERT IGNORE INTO dealer (id, name, short_name, contact, phone, email, province, city, district, level, status, user_id) 
 		VALUES (1, '演示经销商公司', '演示经销商', '张三', '13800138000', 'dealer@example.com', '广东省', '深圳市', '南山区', 1, 1, 2)`)
-
 
 	// 经销商申请表
 	g.DB().Exec(ctx, "DROP TABLE IF EXISTS dealer_apply")
@@ -221,14 +227,11 @@ func createTables(ctx context.Context) {
 	)`)
 
 	// 初始化角色菜单关联
-	// 管理员菜单 (1-12)
+	// 管理员菜单 (1-21)，拥有所有菜单权限
 	g.DB().Exec(ctx, `INSERT IGNORE INTO role_menu (role_id, menu_id) VALUES 
 		(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9),
-		(1, 10), (1, 11), (1, 12)`)
-	
-	// 经销商菜单 (13, 14)
-	g.DB().Exec(ctx, `INSERT IGNORE INTO role_menu (role_id, menu_id) VALUES 
-		(2, 13), (2, 14)`)
+		(1, 10), (1, 11), (1, 12), (1, 13), (1, 14), (1, 15), (1, 16), (1, 17),
+		(1, 18), (1, 19), (1, 20), (1, 21)`)
 }
 
 func generateOpenApi() g.Map {

@@ -23,7 +23,8 @@ func New() *Controller {
 // TreeReq 获取菜单树请求结构体
 type TreeReq struct {
 	g.Meta  `path:"/api/admin/menu/tree" method:"get" tags:"菜单管理" summary:"获取菜单树"`
-	RoleId  uint `json:"role_id"` // 角色ID，可选，用于获取角色权限内的菜单
+	RoleId  uint   `json:"role_id"` // 角色ID，可选，用于获取角色权限内的菜单
+	Keyword string `json:"keyword"` // 搜索关键字，可选
 }
 
 // Tree 获取菜单树接口
@@ -45,7 +46,7 @@ func (c *Controller) Tree(r *ghttp.Request) {
 		roleId = r.GetCtxVar("roleId").Uint()
 	}
 
-	tree, err := service.Menu.Tree(roleId)
+	tree, err := service.Menu.Tree(roleId, req.Keyword)
 	if err != nil {
 		r.Response.WriteJson(g.Map{
 			"code": 500,

@@ -1,15 +1,18 @@
+<!--
+ * @Author: fukaidong
+ * @Description: -
+ * @Date: 2026-05-15
+ * @LastEditTime: 2026-06-17
+-->
 <script setup lang="ts">
 import { ref } from 'vue'
-import {
-  NCard,
+import { NCard,
   NInput,
   NButton,
   NForm,
   NFormItem,
-  useMessage,
-  NIcon
+  useMessage
 } from 'naive-ui'
-import { Lock, Mail, Person, Storefront } from '@vicons/ionicons5'
 import { useRouter } from 'vue-router'
 import { authApi } from '@shared/api'
 import { useStore } from '@shared/store'
@@ -55,14 +58,14 @@ const handleLogin = async () => {
   <div class="min-h-screen flex items-center justify-center bg-gradient-to-br from-orange-500 to-red-600">
     <NCard class="w-96 shadow-2xl" title="经销商登录">
       <div class="flex items-center justify-center mb-4">
-        <NIcon :component="Storefront" class="text-orange-500" :size="48" />
+        <NIcon class="text-orange-500" :size="48">🏪</NIcon>
       </div>
       <NForm>
         <NFormItem label="用户名" path="username">
           <NInput
             v-model:value="form.username"
             placeholder="请输入用户名"
-            :prefix-icon="Person"
+            :prefix-icon="() => '👤'"
             @keyup.enter="handleLogin"
           />
         </NFormItem>
@@ -71,14 +74,14 @@ const handleLogin = async () => {
             v-model:value="form.password"
             type="password"
             placeholder="请输入密码"
-            :prefix-icon="Lock"
+            :prefix-icon="() => '🔒'"
             @keyup.enter="handleLogin"
           />
         </NFormItem>
         <div class="flex justify-center mt-6">
           <NButton type="primary" size="large" @click="handleLogin" :loading="loading">
             <template #icon>
-              <NIcon :component="Mail" />
+              ✉️
             </template>
             登录
           </NButton>

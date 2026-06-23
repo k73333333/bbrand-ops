@@ -83,16 +83,16 @@ const handleUserSelect = (key: string) => {
 </script>
 
 <template>
-  <!-- 外层布局：必须添加 has-sider 属性以支持侧边栏的左右布局 -->
-  <NLayout class="min-h-screen w-full bg-slate-50" has-sider>
+  <!-- 外层布局：固定高度为屏幕高度 -->
+  <NLayout class="h-screen w-full bg-slate-50" has-sider>
     
-    <!-- 左侧区域：侧边栏菜单，增加轻微阴影与更好的层级 -->
+    <!-- 左侧区域：固定高度 -->
     <NLayoutSider
       :collapsed="state.sidebarCollapsed"
       collapse-mode="width"
       :width="220"
       :collapsed-width="64"
-      class="bg-white shadow-[2px_0_8px_rgba(0,0,0,0.04)] z-20"
+      class="bg-white shadow-[2px_0_8px_rgba(0,0,0,0.04)] z-20 h-full"
       show-trigger
       @collapse="toggleSidebar"
       @expand="toggleSidebar"
@@ -111,11 +111,11 @@ const handleUserSelect = (key: string) => {
       <SideMenu :collapsed="state.sidebarCollapsed" />
     </NLayoutSider>
     
-    <!-- 右侧区域：使用 NLayout 进行上下结构的垂直布局 -->
-    <NLayout class="bg-slate-50 min-h-screen">
+    <!-- 右侧区域：固定高度 -->
+    <NLayout class="bg-slate-50 h-screen">
       
-      <!-- 顶部 Header：增加毛玻璃效果、阴影及悬浮用户菜单 -->
-      <NLayoutHeader class="bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm h-16 px-6 sticky top-0 z-10">
+      <!-- 顶部 Header：高度固定 -->
+      <NLayoutHeader class="bg-white/80 backdrop-blur-md border-b border-gray-100 shadow-sm h-16 px-6 z-10">
         <div class="flex items-center justify-between h-full">
           <!-- 左侧：面包屑 -->
           <NBreadcrumb class="font-medium text-gray-600">
@@ -139,8 +139,13 @@ const handleUserSelect = (key: string) => {
         </div>
       </NLayoutHeader>
       
-      <!-- 主体内容区：添加页面切换的淡入淡出动画 -->
-      <NLayoutContent class="bg-slate-50 p-6">
+      <!-- 主体内容区：独立滚动 -->
+      <NLayoutContent 
+        class="bg-slate-50" 
+        content-class="p-6" 
+        position="absolute" 
+        style="top: 64px; bottom: 0"
+      >
         <router-view v-slot="{ Component }">
           <transition name="fade-slide" mode="out-in">
             <component :is="Component" />

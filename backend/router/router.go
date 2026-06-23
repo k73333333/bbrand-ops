@@ -2,7 +2,7 @@
  * @Author: fukaidong
  * @Description: -
  * @Date: 2026-05-15
- * @LastEditTime: 2026-05-22
+ * @LastEditTime: 2026-06-15
  */
 package router
 
@@ -22,53 +22,54 @@ func Register(s *ghttp.Server) {
 	// 全局中间件 - 应用到所有请求
 	s.Use(middleware.CORS)
 
-	// 注册需要认证的路由组
-	s.Group("/api/admin", func(group *ghttp.RouterGroup) {
-		group.Middleware(middleware.JWTAuth)
-	})
-
-	// 使用 BindObject 注册控制器（支持OpenAPI文档生成）
 	// 认证模块 - 不需要认证
 	s.BindObject("/api/auth", api.Auth)
 
-	// 用户管理模块 - 需要认证
-	s.BindObject("/api/admin/user", api.User)
+	// 注册需要认证的路由组
+	s.Group("/api/admin", func(group *ghttp.RouterGroup) {
+		group.Middleware(middleware.JWTAuth)
 
-	// 角色管理模块 - 需要认证
-	s.BindObject("/api/admin/role", api.Role)
+		// 用户管理模块
+		group.BindObject("/user", api.User)
 
-	// 菜单管理模块 - 需要认证
-	s.BindObject("/api/admin/menu", api.Menu)
+		// 角色管理模块
+		group.BindObject("/role", api.Role)
 
-	// 统计模块 - 需要认证
-	s.BindObject("/api/admin/stats", api.Stats)
+		// 菜单管理模块
+		group.BindObject("/menu", api.Menu)
 
-	// 分类模块 - 需要认证
-	s.BindObject("/api/admin/category", api.Category)
+		// 统计模块
+		group.BindObject("/stats", api.Stats)
 
-	// 商品模块 - 需要认证
-	s.BindObject("/api/admin/product", api.Product)
+		// 分类模块
+		group.BindObject("/category", api.Category)
 
-	// 营销模块 - 需要认证
-	s.BindObject("/api/admin/marketing", api.Marketing)
+		// 商品模块
+		group.BindObject("/product", api.Product)
 
-	// 价格模块 - 需要认证
-	s.BindObject("/api/admin/price", api.Price)
+		// 营销模块
+		group.BindObject("/marketing", api.Marketing)
 
-	// 仓库及库存模块 - 需要认证
-	s.BindObject("/api/admin/warehouse", api.Warehouse)
-	s.BindObject("/api/admin/inventory", api.Warehouse)
+		// 价格模块
+		group.BindObject("/price", api.Price)
 
-	// 经销商模块 - 需要认证
-	s.BindObject("/api/admin/distributor", api.Distributor)
+		// 仓库及库存模块
+		group.BindObject("/warehouse", api.Warehouse)
+		group.BindObject("/inventory", api.Warehouse)
 
-	// 政策模块 - 需要认证
-	s.BindObject("/api/admin/policy", api.Policy)
+		// 经销商模块
+		group.BindObject("/dealer", api.Distributor)
 
-	// 订单模块 - 需要认证
-	s.BindObject("/api/admin/order", api.Order)
-	s.BindObject("/api/admin/risk", api.Order)
-	s.BindObject("/api/dealer/order", api.Order) // 模拟经销商端提单
+		// 政策模块
+		group.BindObject("/policy", api.Policy)
+
+		// 订单模块
+		group.BindObject("/order", api.Order)
+		group.BindObject("/risk", api.Order)
+	})
+
+	// 模拟经销商端提单 - 不需要 admin 前缀但可能需要其他认证，暂时保持原样
+	s.BindObject("/api/dealer/order", api.Order)
 
 	// 日志模块 - 不需要认证
 	s.BindObject("/api/log", api.Log)
